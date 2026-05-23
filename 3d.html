@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PrintFigs — 3D-фигурки</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0e0e0f;
+  --bg2:#161618;
+  --bg3:#1e1e21;
+  --border:#2a2a2e;
+  --text:#f0f0f0;
+  --muted:#888;
+  --accent:#ff5c2b;
+  --accent2:#ff8c5a;
+  --radius:12px;
+  --font-head:'Syne',sans-serif;
+  --font-body:'Inter',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh}
+a{color:inherit;text-decoration:none}
+button{font-family:var(--font-body);cursor:pointer}
+
+/* NAV */
+nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(14,14,15,0.92);backdrop-filter:blur(12px);z-index:100}
+.logo{font-family:var(--font-head);font-size:20px;font-weight:800;letter-spacing:-0.5px}
+.logo span{color:var(--accent)}
+.nav-tabs{display:flex;gap:4px}
+.nav-tab{background:none;border:none;color:var(--muted);padding:7px 14px;border-radius:8px;font-size:13px;font-weight:500;transition:all 0.15s}
+.nav-tab:hover{color:var(--text);background:var(--bg3)}
+.nav-tab.active{color:var(--text);background:var(--bg3)}
+.cart-btn{display:flex;align-items:center;gap:7px;background:var(--accent);border:none;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;transition:opacity 0.15s}
+.cart-btn:hover{opacity:0.85}
+.cart-count{background:rgba(0,0,0,0.25);border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:11px}
+
+/* MAIN */
+main{max-width:1100px;margin:0 auto;padding:2rem}
+.section{display:none}
+.section.active{display:block}
+
+/* HERO */
+.hero{text-align:center;padding:3rem 1rem 2.5rem}
+.hero h1{font-family:var(--font-head);font-size:clamp(36px,6vw,72px);font-weight:800;line-height:1.05;letter-spacing:-2px;margin-bottom:1rem}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{color:var(--muted);font-size:15px;max-width:420px;margin:0 auto 2rem;line-height:1.7}
+
+/* FILTERS */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.5rem}
+.chip{background:var(--bg2);border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;transition:all 0.15s;cursor:pointer}
+.chip:hover{border-color:#555;color:var(--text)}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color 0.15s,transform 0.15s}
+.card:hover{border-color:#444;transform:translateY(-2px)}
+.card-img{height:130px;display:flex;align-items:center;justify-content:center;font-size:56px;background:var(--bg3);position:relative}
+.card-badge{position:absolute;top:8px;right:8px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;font-family:var(--font-head)}
+.card-body{padding:12px 14px}
+.card-name{font-family:var(--font-head);font-size:14px;font-weight:700;margin-bottom:2px}
+.card-meta{font-size:11px;color:var(--muted);margin-bottom:10px}
+.card-footer{display:flex;align-items:center;justify-content:space-between}
+.price{font-family:var(--font-head);font-size:16px;font-weight:700}
+.add-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:5px 12px;border-radius:7px;font-size:12px;font-weight:500;transition:all 0.15s}
+.add-btn:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:#fff}
+.add-btn:disabled{opacity:0.4;cursor:not-allowed}
+
+/* CART */
+.cart-wrap{max-width:640px}
+.cart-items{display:flex;flex-direction:column;gap:10px;margin-bottom:1.5rem}
+.cart-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:14px}
+.ci-emoji{font-size:32px;flex-shrink:0}
+.ci-info{flex:1}
+.ci-name{font-family:var(--font-head);font-size:14px;font-weight:700;margin-bottom:3px}
+.ci-price{font-size:12px;color:var(--muted)}
+.qty-ctrl{display:flex;align-items:center;gap:8px}
+.qty-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text);width:28px;height:28px;border-radius:6px;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all 0.1s}
+.qty-btn:hover{background:var(--accent);border-color:var(--accent)}
+.qty-num{font-family:var(--font-head);font-size:14px;font-weight:700;min-width:22px;text-align:center}
+.del-btn{background:none;border:none;color:var(--muted);font-size:18px;padding:4px;transition:color 0.1s}
+.del-btn:hover{color:#ff4444}
+.summary-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.5rem}
+.sum-row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:10px;color:var(--muted)}
+.sum-total{display:flex;justify-content:space-between;font-family:var(--font-head);font-size:18px;font-weight:700;padding-top:12px;border-top:1px solid var(--border);margin-top:4px}
+.order-btn{width:100%;margin-top:14px;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:9px;font-family:var(--font-head);font-size:15px;font-weight:700;letter-spacing:0.3px;transition:opacity 0.15s}
+.order-btn:hover{opacity:0.85}
+.empty-msg{text-align:center;padding:3rem 1rem;color:var(--muted);font-size:14px}
+.empty-msg .icon{font-size:48px;margin-bottom:1rem}
+
+/* ORDERS */
+.orders-wrap{max-width:640px}
+.order-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+.order-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.order-id{font-family:var(--font-head);font-size:14px;font-weight:700}
+.status{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+.s-new{background:rgba(255,92,43,0.15);color:var(--accent)}
+.s-done{background:rgba(40,200,100,0.15);color:#40c070}
+.order-items{font-size:13px;color:var(--muted);margin-bottom:8px}
+.order-foot{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.order-foot span:last-child{font-family:var(--font-head);font-weight:700;color:var(--text);font-size:14px}
+
+/* ADMIN */
+.admin-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:700px){.admin-wrap{grid-template-columns:1fr}}
+.admin-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem}
+.admin-box h3{font-family:var(--font-head);font-size:15px;font-weight:700;margin-bottom:14px}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.stat{background:var(--bg3);border-radius:8px;padding:10px 12px}
+.stat-label{font-size:10px;color:var(--muted);font-weight:500;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px}
+.stat-val{font-family:var(--font-head);font-size:22px;font-weight:800}
+.form-group{margin-bottom:10px}
+.form-group label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px;font-weight:500;text-transform:uppercase;letter-spacing:0.5px}
+.form-group input,.form-group select{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-family:var(--font-body);font-size:13px}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:var(--accent)}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.submit-btn{width:100%;padding:10px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-family:var(--font-head);font-size:13px;font-weight:700;margin-top:6px;transition:opacity 0.15s}
+.submit-btn:hover{opacity:0.85}
+.prod-list{display:flex;flex-direction:column;gap:6px;max-height:400px;overflow-y:auto}
+.prod-row{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg3);border-radius:8px;font-size:13px}
+.prod-emoji{font-size:20px;flex-shrink:0}
+.prod-info{flex:1}
+.prod-name{font-weight:500;font-size:13px}
+.prod-sub{font-size:11px;color:var(--muted)}
+.prod-del{background:none;border:none;color:var(--muted);font-size:16px;transition:color 0.1s}
+.prod-del:hover{color:#ff4444}
+
+/* PAGE HEADERS */
+.page-header{margin-bottom:1.5rem}
+.page-header h2{font-family:var(--font-head);font-size:28px;font-weight:800;letter-spacing:-0.5px;margin-bottom:4px}
+.page-header p{font-size:13px;color:var(--muted)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:var(--bg);padding:10px 18px;border-radius:9px;font-size:13px;font-weight:500;opacity:0;transform:translateY(8px);transition:all 0.2s;pointer-events:none;z-index:999;font-family:var(--font-head)}
+.toast.show{opacity:1;transform:translateY(0)}
+
+@media(max-width:600px){
+  nav{padding:1rem;flex-wrap:wrap;gap:10px}
+  .nav-tabs{order:3;width:100%;justify-content:center}
+  main{padding:1.25rem}
+  .hero{padding:2rem 0 1.5rem}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Print<span>Figs</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('catalog')">Каталог</button>
+    <button class="nav-tab" onclick="showTab('cart')">Корзина</button>
+    <button class="nav-tab" onclick="showTab('orders')">Заказы</button>
+    <button class="nav-tab" onclick="showTab('admin')">Админ</button>
+  </div>
+  <button class="cart-btn" onclick="showTab('cart')">
+    🛒 Корзина <span class="cart-count" id="cart-count">0</span>
+  </button>
+</nav>
+
+<main>
+  <!-- CATALOG -->
+  <div class="section active" id="tab-catalog">
+    <div class="hero">
+      <h1>3D-фигурки<br/><em>ручной печати</em></h1>
+      <p>Уникальные фигурки, напечатанные на 3D-принтере. Каждая — маленькое произведение.</p>
+    </div>
+    <div class="filter-bar" id="filter-bar"></div>
+    <div class="grid" id="product-grid"></div>
+  </div>
+
+  <!-- CART -->
+  <div class="section" id="tab-cart">
+    <div class="page-header">
+      <h2>Корзина</h2>
+      <p>Проверьте заказ перед оформлением</p>
+    </div>
+    <div class="cart-wrap">
+      <div class="cart-items" id="cart-items"></div>
+      <div id="cart-summary"></div>
+    </div>
+  </div>
+
+  <!-- ORDERS -->
+  <div class="section" id="tab-orders">
+    <div class="page-header">
+      <h2>Мои заказы</h2>
+      <p>История всех оформленных заказов</p>
+    </div>
+    <div class="orders-wrap" id="orders-list"></div>
+  </div>
+
+  <!-- ADMIN -->
+  <div class="section" id="tab-admin">
+    <div class="page-header">
+      <h2>Панель управления</h2>
+      <p>Управление товарами и статистика</p>
+    </div>
+    <div class="stats-row" id="stats-row"></div>
+    <div class="admin-wrap">
+      <div class="admin-box">
+        <h3>Добавить товар</h3>
+        <div class="form-group"><label>Название</label><input id="f-name" placeholder="Например: Дракон Игнис"/></div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Эмодзи</label><input id="f-emoji" placeholder="🐉" maxlength="2"/></div>
+          <div class="form-group"><label>Цена, ₽</label><input id="f-price" type="number" placeholder="890"/></div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group"><label>Категория</label>
+            <select id="f-cat">
+              <option>Фэнтези</option><option>Аниме</option><option>Sci-Fi</option>
+              <option>Животные</option><option>Игры</option><option>Другое</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Наличие, шт.</label><input id="f-stock" type="number" placeholder="10"/></div>
+        </div>
+        <button class="submit-btn" onclick="addProduct()">Добавить товар</button>
+      </div>
+      <div class="admin-box">
+        <h3>Все товары</h3>
+        <div class="prod-list" id="prod-list"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY_P='pf_products', KEY_C='pf_cart', KEY_O='pf_orders';
+const DEFAULT=[
+  {id:1,name:'Дракон Игнис',emoji:'🐉',price:890,cat:'Фэнтези',stock:5},
+  {id:2,name:'Наруто',emoji:'🥷',price:750,cat:'Аниме',stock:8},
+  {id:3,name:'Штурмовик',emoji:'🤖',price:1100,cat:'Sci-Fi',stock:3},
+  {id:4,name:'Лиса',emoji:'🦊',price:620,cat:'Животные',stock:12},
+  {id:5,name:'Марио',emoji:'🍄',price:680,cat:'Игры',stock:7},
+  {id:6,name:'Эльф-лучник',emoji:'🧝',price:950,cat:'Фэнтези',stock:4},
+];
+
+function load(key,def){try{const v=localStorage.getItem(key);return v?JSON.parse(v):def;}catch{return def;}}
+function save(key,val){try{localStorage.setItem(key,JSON.stringify(val));}catch(e){console.error(e);}}
+
+let products=load(KEY_P,DEFAULT), cart=load(KEY_C,[]), orders=load(KEY_O,[]), activeFilter='Все';
+
+function saveAll(){save(KEY_P,products);save(KEY_C,cart);save(KEY_O,orders);}
+
+function showTab(name){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  const tabs=['catalog','cart','orders','admin'];
+  document.querySelectorAll('.nav-tab')[tabs.indexOf(name)]?.classList.add('active');
+  render();
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function updateBadge(){
+  document.getElementById('cart-count').textContent=cart.reduce((s,c)=>s+c.qty,0);
+}
+
+function renderCatalog(){
+  const cats=['Все',...new Set(products.map(p=>p.cat))];
+  document.getElementById('filter-bar').innerHTML=cats.map(c=>
+    `<button class="chip ${c===activeFilter?'active':''}" onclick="setFilter('${c}')">${c}</button>`
+  ).join('');
+  const filtered=activeFilter==='Все'?products:products.filter(p=>p.cat===activeFilter);
+  const grid=document.getElementById('product-grid');
+  if(!filtered.length){grid.innerHTML='<p class="empty-msg"><div class="icon">📦</div>Нет товаров в этой категории</p>';return;}
+  grid.innerHTML=filtered.map(p=>`
+    <div class="card">
+      <div class="card-img">${p.emoji}${p.stock<=2&&p.stock>0?'<span class="card-badge">Последние!</span>':''}${p.stock===0?'<span class="card-badge" style="background:#555">Нет</span>':''}</div>
+      <div class="card-body">
+        <div class="card-name">${p.name}</div>
+        <div class="card-meta">${p.cat} · ${p.stock>0?p.stock+' шт.':'Нет в наличии'}</div>
+        <div class="card-footer">
+          <span class="price">${p.price.toLocaleString('ru')} ₽</span>
+          <button class="add-btn" onclick="addToCart(${p.id})" ${p.stock<=0?'disabled':''}>+ В корзину</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function setFilter(cat){activeFilter=cat;renderCatalog();}
+
+function addToCart(id){
+  const p=products.find(x=>x.id===id);
+  if(!p||p.stock<=0)return;
+  const ex=cart.find(c=>c.id===id);
+  if(ex){if(ex.qty>=p.stock){toast('Больше нет в наличии');return;}ex.qty++;}
+  else cart.push({id,qty:1});
+  saveAll();updateBadge();toast(`${p.emoji} ${p.name} добавлено в корзину`);
+}
+
+function renderCart(){
+  const el=document.getElementById('cart-items');
+  const sumEl=document.getElementById('cart-summary');
+  if(!cart.length){
+    el.innerHTML='<div class="empty-msg"><div class="icon">🛒</div>Корзина пуста</div>';
+    sumEl.innerHTML='';return;
+  }
+  el.innerHTML=cart.map(item=>{
+    const p=products.find(x=>x.id===item.id);
+    if(!p)return'';
+    return`<div class="cart-item">
+      <span class="ci-emoji">${p.emoji}</span>
+      <div class="ci-info"><div class="ci-name">${p.name}</div><div class="ci-price">${p.price.toLocaleString('ru')} ₽ × ${item.qty} = ${(p.price*item.qty).toLocaleString('ru')} ₽</div></div>
+      <div class="qty-ctrl">
+        <button class="qty-btn" onclick="changeQty(${p.id},-1)">−</button>
+        <span class="qty-num">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${p.id},1)">+</button>
+      </div>
+      <button class="del-btn" onclick="removeFromCart(${p.id})">✕</button>
+    </div>`;
+  }).join('');
+  const total=cart.reduce((s,item)=>{const p=products.find(x=>x.id===item.id);return s+(p?p.price*item.qty:0);},0);
+  const delivery=total>=2000?0:350;
+  sumEl.innerHTML=`<div class="summary-box">
+    <div class="sum-row"><span>Товары</span><span>${total.toLocaleString('ru')} ₽</span></div>
+    <div class="sum-row"><span>Доставка</span><span>${delivery===0?'Бесплатно':delivery.toLocaleString('ru')+' ₽'}</span></div>
+    <div class="sum-total"><span>Итого</span><span>${(total+delivery).toLocaleString('ru')} ₽</span></div>
+    <button class="order-btn" onclick="placeOrder()">Оформить заказ →</button>
+  </div>`;
+}
+
+function changeQty(id,delta){
+  const item=cart.find(c=>c.id===id);
+  const p=products.find(x=>x.id===id);
+  if(!item)return;
+  const nq=item.qty+delta;
+  if(nq<=0){removeFromCart(id);return;}
+  if(nq>p.stock){toast('Больше нет в наличии');return;}
+  item.qty=nq;saveAll();renderCart();updateBadge();
+}
+
+function removeFromCart(id){cart=cart.filter(c=>c.id!==id);saveAll();renderCart();updateBadge();}
+
+function placeOrder(){
+  if(!cart.length)return;
+  const total=cart.reduce((s,item)=>{const p=products.find(x=>x.id===item.id);return s+(p?p.price*item.qty:0);},0);
+  const delivery=total>=2000?0:350;
+  const order={id:'ORD-'+Date.now().toString().slice(-6),date:new Date().toLocaleDateString('ru'),items:cart.map(c=>({...c})),total:total+delivery,status:'Новый'};
+  cart.forEach(item=>{const p=products.find(x=>x.id===item.id);if(p)p.stock=Math.max(0,p.stock-item.qty);});
+  orders.unshift(order);cart=[];saveAll();updateBadge();renderCart();
+  toast('Заказ '+order.id+' оформлен!');showTab('orders');
+}
+
+function renderOrders(){
+  const el=document.getElementById('orders-list');
+  if(!orders.length){el.innerHTML='<div class="empty-msg"><div class="icon">📋</div>Заказов пока нет</div>';return;}
+  el.innerHTML=orders.map(o=>{
+    const items=o.items.map(item=>{const p=products.find(x=>x.id===item.id);return p?`${p.emoji} ${p.name} ×${item.qty}`:''}).filter(Boolean).join(', ');
+    return`<div class="order-card">
+      <div class="order-head"><span class="order-id">${o.id}</span><span class="status ${o.status==='Новый'?'s-new':'s-done'}">${o.status}</span></div>
+      <div class="order-items">${items}</div>
+      <div class="order-foot"><span>${o.date}</span><span>${o.total.toLocaleString('ru')} ₽</span></div>
+    </div>`;
+  }).join('');
+}
+
+function renderAdmin(){
+  const revenue=orders.reduce((s,o)=>s+o.total,0);
+  document.getElementById('stats-row').innerHTML=`
+    <div class="stat"><div class="stat-label">Товаров</div><div class="stat-val">${products.length}</div></div>
+    <div class="stat"><div class="stat-label">Заказов</div><div class="stat-val">${orders.length}</div></div>
+    <div class="stat"><div class="stat-label">Выручка</div><div class="stat-val">${revenue.toLocaleString('ru')} ₽</div></div>
+  `;
+  document.getElementById('prod-list').innerHTML=products.map(p=>`
+    <div class="prod-row">
+      <span class="prod-emoji">${p.emoji}</span>
+      <div class="prod-info"><div class="prod-name">${p.name}</div><div class="prod-sub">${p.cat} · ${p.price.toLocaleString('ru')} ₽ · ${p.stock} шт.</div></div>
+      <button class="prod-del" onclick="deleteProduct(${p.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+function addProduct(){
+  const name=document.getElementById('f-name').value.trim();
+  const emoji=document.getElementById('f-emoji').value.trim()||'📦';
+  const price=parseInt(document.getElementById('f-price').value);
+  const cat=document.getElementById('f-cat').value;
+  const stock=parseInt(document.getElementById('f-stock').value)||0;
+  if(!name||!price){toast('Заполните название и цену');return;}
+  products.push({id:Date.now(),name,emoji,price,cat,stock});
+  ['f-name','f-emoji','f-price','f-stock'].forEach(id=>document.getElementById(id).value='');
+  saveAll();renderAdmin();toast('Товар добавлен!');
+}
+
+function deleteProduct(id){
+  products=products.filter(p=>p.id!==id);
+  cart=cart.filter(c=>c.id!==id);
+  saveAll();renderAdmin();updateBadge();
+}
+
+function render(){renderCatalog();renderCart();renderOrders();renderAdmin();updateBadge();}
+render();
+</script>
+</body>
+</html>

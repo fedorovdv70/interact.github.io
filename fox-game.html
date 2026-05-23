@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Лиса ищет рыбку — головоломка</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#0e0e1a;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:1rem}
+#game-wrap{background:#1a1a2e;border-radius:16px;overflow:hidden;user-select:none;max-width:480px;width:100%}
+#top-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#16213e}
+#top-bar .title{color:#f0a04b;font-size:15px;font-weight:600;letter-spacing:0.5px}
+#top-bar .stats{display:flex;gap:16px;font-size:13px;color:#a0a0c0}
+#top-bar .stats span{color:#f0a04b;font-weight:600}
+#level-info{text-align:center;padding:6px;background:#0f3460;color:#a0c4ff;font-size:12px;letter-spacing:0.3px}
+#canvas-wrap{display:flex;justify-content:center;align-items:center;padding:12px;background:#1a1a2e}
+canvas{border-radius:8px;display:block}
+#controls{display:flex;gap:8px;justify-content:center;padding:10px;background:#16213e;flex-wrap:wrap}
+#controls button{background:#0f3460;border:1px solid #1a5276;color:#a0c4ff;padding:7px 16px;border-radius:8px;font-size:13px;cursor:pointer;transition:all 0.15s;font-family:inherit}
+#controls button:hover{background:#1a5276;color:#fff}
+#controls button.accent{background:#c75d2c;border-color:#e07040;color:#fff}
+#controls button.accent:hover{background:#e07040}
+#msg-bar{text-align:center;padding:8px;font-size:13px;min-height:34px;color:#a0c4ff;background:#1a1a2e}
+#how-to{padding:8px 16px 14px;font-size:12px;color:#6080a0;text-align:center;background:#1a1a2e;border-top:1px solid #1e2a4a;line-height:1.7}
+</style>
+</head>
+<body>
+
+<div id="game-wrap">
+  <div id="top-bar">
+    <div class="title">🦊 Лиса ищет рыбку</div>
+    <div class="stats">
+      Уровень: <span id="lvl-num">1</span>
+      &nbsp;|&nbsp;
+      Ходов: <span id="moves">0</span>
+      &nbsp;|&nbsp;
+      Рекорд: <span id="best">—</span>
+    </div>
+  </div>
+  <div id="level-info">Уровень 1 — Простой лес</div>
+  <div id="canvas-wrap">
+    <canvas id="c" width="420" height="420"></canvas>
+  </div>
+  <div id="msg-bar"></div>
+  <div id="controls">
+    <button onclick="move(-1,0)">← Лево</button>
+    <button onclick="move(0,-1)">↑ Вверх</button>
+    <button onclick="move(0,1)">↓ Вниз</button>
+    <button onclick="move(1,0)">Право →</button>
+    <button onclick="restart()" class="accent">↺ Заново</button>
+    <button onclick="nextLevel()">Следующий →</button>
+  </div>
+  <div id="how-to">
+    Доведи лису 🦊 до рыбки 🐟 · Избегай камней 🪨<br/>
+    Управление: стрелки на клавиатуре или кнопки
+  </div>
+</div>
+
+<script>
+const LEVELS = [
+  {
+    name:"Простой лес", size:6,
+    grid:[
+      [0,0,0,0,0,0],
+      [0,0,1,0,0,0],
+      [0,0,0,0,1,0],
+      [0,1,0,0,0,0],
+      [0,0,0,1,0,0],
+      [0,0,0,0,0,0],
+    ],
+    fox:[0,0], fish:[5,5]
+  },
+  {
+    name:"Каменный лабиринт", size:7,
+    grid:[
+      [0,0,1,0,0,0,0],
+      [0,0,1,0,1,0,0],
+      [0,0,0,0,1,0,0],
+      [0,1,1,0,1,0,0],
+      [0,0,0,0,0,0,0],
+      [1,1,0,1,1,0,0],
+      [0,0,0,0,0,0,0],
+    ],
+    fox:[0,0], fish:[6,6]
+  },
+  {
+    name:"Тёмный лес", size:8,
+    grid:[
+      [0,0,0,1,0,0,0,0],
+      [0,1,0,1,0,1,0,0],
+      [0,1,0,0,0,1,0,0],
+      [0,0,0,1,0,0,0,1],
+      [1,0,0,1,0,0,0,0],
+      [0,0,1,0,0,1,0,0],
+      [0,0,1,0,0,1,0,0],
+      [0,0,0,0,0,0,0,0],
+    ],
+    fox:[0,0], fish:[7,7]
+  },
+  {
+    name:"Лисья хитрость", size:8,
+    grid:[
+      [0,0,1,0,0,1,0,0],
+      [0,0,1,0,0,0,0,1],
+      [0,0,0,0,1,0,0,0],
+      [1,0,0,0,1,0,1,0],
+      [0,0,1,0,0,0,1,0],
+      [0,1,1,0,0,0,0,0],
+      [0,0,0,0,1,1,0,0],
+      [0,0,0,0,0,0,0,0],
+    ],
+    fox:[0,7], fish:[7,0]
+  },
+  {
+    name:"Финальная охота", size:9,
+    grid:[
+      [0,0,0,1,0,0,1,0,0],
+      [0,1,0,1,0,0,1,0,0],
+      [0,1,0,0,0,1,0,0,0],
+      [0,0,0,0,0,1,0,1,0],
+      [1,1,0,1,0,0,0,1,0],
+      [0,0,0,1,0,0,0,0,0],
+      [0,0,1,0,0,1,1,0,0],
+      [0,0,1,0,0,0,0,0,1],
+      [0,0,0,0,1,0,0,0,0],
+    ],
+    fox:[0,0], fish:[8,8]
+  }
+];
+
+const COLORS = {
+  cell:'#0f3460', cellDark:'#0a2540',
+  trail:'rgba(240,160,75,0.15)',
+};
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let level=0, fox=[], fish=[], grid=[], size=6, moves=0, trail=[], won=false;
+let bests = JSON.parse(localStorage.getItem('fox_bests')||'{}');
+
+function loadLevel(l){
+  const L=LEVELS[l];
+  size=L.size; moves=0; won=false; trail=[];
+  fox=[...L.fox]; fish=[...L.fish];
+  grid=L.grid.map(r=>[...r]);
+  document.getElementById('lvl-num').textContent=l+1;
+  document.getElementById('level-info').textContent=`Уровень ${l+1} — ${L.name}`;
+  document.getElementById('msg-bar').textContent='';
+  const cs=Math.min(420, size*52+4);
+  canvas.width=canvas.height=cs;
+  updateStats(); draw();
+}
+
+function cellSize(){return Math.floor((canvas.width-4)/size);}
+
+function draw(){
+  const cs=cellSize();
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(let y=0;y<size;y++){
+    for(let x=0;x<size;x++){
+      const px=2+x*cs, py=2+y*cs;
+      const isTrail=trail.some(t=>t[0]===x&&t[1]===y);
+      ctx.fillStyle=isTrail?COLORS.trail:((x+y)%2===0?COLORS.cell:COLORS.cellDark);
+      ctx.fillRect(px,py,cs-1,cs-1);
+      if(grid[y][x]===1){
+        ctx.fillStyle='#4a3520';
+        ctx.fillRect(px,py,cs-1,cs-1);
+        ctx.font=`${Math.floor(cs*0.55)}px serif`;
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText('🪨',px+cs/2-0.5,py+cs/2);
+      }
+    }
+  }
+  const cs2=Math.floor(cellSize()*0.62);
+  ctx.font=`${cs2}px serif`;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  const fx=2+fish[0]*cs, fy=2+fish[1]*cs;
+  ctx.fillText('🐟',fx+cs/2-0.5,fy+cs/2);
+  const foxX=2+fox[0]*cs, foxY=2+fox[1]*cs;
+  ctx.fillText('🦊',foxX+cs/2-0.5,foxY+cs/2);
+}
+
+function move(dx,dy){
+  if(won)return;
+  const nx=fox[0]+dx, ny=fox[1]+dy;
+  if(nx<0||ny<0||nx>=size||ny>=size)return;
+  if(grid[ny][nx]===1){
+    document.getElementById('msg-bar').textContent='Здесь камень! Выбери другой путь. 🪨';
+    return;
+  }
+  trail.push([...fox]);
+  if(trail.length>6)trail.shift();
+  fox=[nx,ny]; moves++;
+  updateStats(); draw();
+  if(fox[0]===fish[0]&&fox[1]===fish[1]){
+    won=true;
+    const key='l'+level;
+    if(!bests[key]||moves<bests[key])bests[key]=moves;
+    localStorage.setItem('fox_bests',JSON.stringify(bests));
+    document.getElementById('msg-bar').textContent=
+      `Рыбка поймана! 🎉 Ходов: ${moves}${bests[key]===moves?' — новый рекорд! 🏆':''}`;
+    updateStats();
+  } else {
+    document.getElementById('msg-bar').textContent='';
+  }
+}
+
+function updateStats(){
+  document.getElementById('moves').textContent=moves;
+  const k='l'+level;
+  document.getElementById('best').textContent=bests[k]?bests[k]+' ходов':'—';
+}
+
+function restart(){loadLevel(level);}
+
+function nextLevel(){
+  if(level<LEVELS.length-1)level++;
+  else level=0;
+  loadLevel(level);
+}
+
+document.addEventListener('keydown',e=>{
+  const map={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+  if(map[e.key]){e.preventDefault();move(...map[e.key]);}
+});
+
+loadLevel(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Практикум QA: Настройка CI/CD в GitHub Actions</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #22c55e;
+            --accent-red: #ef4444;
+            --border-color: #334155;
+            --code-bg: #020617;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-bottom: 1px solid var(--border-color);
+            padding: 3.5rem 1.5rem;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.3rem;
+            margin-bottom: 0.8rem;
+            color: var(--accent-blue);
+        }
+
+        header p {
+            max-width: 720px;
+            margin: 0 auto;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        main {
+            max-width: 960px;
+            margin: 2.5rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .glossary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 3rem;
+        }
+
+        .glossary-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1.4rem;
+        }
+
+        .glossary-card h3 {
+            color: var(--accent-blue);
+            margin-bottom: 0.5rem;
+            font-size: 1.15rem;
+        }
+
+        .glossary-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .step-block {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.8rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .step-number {
+            background-color: var(--accent-blue);
+            color: #0f172a;
+            font-weight: 800;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .step-header h2 {
+            font-size: 1.35rem;
+        }
+
+        .step-block p, .step-block li {
+            color: #cbd5e1;
+            margin-bottom: 0.7rem;
+        }
+
+        .step-block ul, .step-block ol {
+            padding-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        pre {
+            background-color: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.2rem;
+            overflow-x: auto;
+            font-family: "Fira Code", Consolas, Monaco, monospace;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            margin: 1rem 0;
+        }
+
+        code {
+            background-color: rgba(56, 189, 248, 0.15);
+            color: var(--accent-blue);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-family: Consolas, Monaco, monospace;
+            font-size: 0.9em;
+        }
+
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+
+        .status-box {
+            padding: 1rem 1.2rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .status-fail {
+            background-color: rgba(239, 68, 68, 0.12);
+            border-left: 4px solid var(--accent-red);
+            color: #fca5a5;
+        }
+
+        .status-pass {
+            background-color: rgba(34, 197, 94, 0.12);
+            border-left: 4px solid var(--accent-green);
+            color: #86efac;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Практикум QA: Работа с CI/CD</h1>
+        <p>Пошаговое руководство по настройке автоматической проверки кода (Continuous Integration) и чтению логов ошибок в GitHub Actions.</p>
+    </header>
+
+    <main>
+        <section class="glossary">
+            <div class="glossary-card">
+                <h3>CI (Continuous Integration)</h3>
+                <p>Автоматический робот-контролёр, который проверяет код при каждом изменении и блокирует выпуск, если находит баги.</p>
+            </div>
+            <div class="glossary-card">
+                <h3>CD (Continuous Delivery)</h3>
+                <p>Автоматическая доставка проверенного кода на тестовый стенд или боевой сервер для пользователей.</p>
+            </div>
+            <div class="glossary-card">
+                <h3>Пайплайн (Pipeline)</h3>
+                <p>Пошаговый конвейер задач, описанный в YAML-файле, по которому проходит проект от загрузки до релиза.</p>
+            </div>
+        </section>
+
+        <article class="step-block">
+            <div class="step-header">
+                <div class="step-number">1</div>
+                <h2>Создание репозитория на GitHub</h2>
+            </div>
+            <p>Для хранения кода и бесплатного запуска конвейера без ограничений используется GitHub Actions:</p>
+            <ol>
+                <li>Создаём новый публичный репозиторий (например, <code>ci_cd</code>) с включённой опцией <strong>Add README</strong>.</li>
+                <li>Через меню <strong>Add file &rarr; Create new file</strong> создаём файл <code>index.html</code> с вёрсткой нашего сайта.</li>
+                <li>Сохраняем изменения кнопкой <strong>Commit changes</strong>.</li>
+            </ol>
+        </article>
+
+        <article class="step-block">
+            <div class="step-header">
+                <div class="step-number">2</div>
+                <h2>Настройка файла пайплайна (test.yml)</h2>
+            </div>
+            <p>Чтобы робот знал, какие проверки запускать при каждом обновлении кода (<code>push</code>), создаём файл по пути <code>.github/workflows/test.yml</code>:</p>
+            <pre><code>name: Проверка HTML с точными координатами ошибок
+on: [push]
+
+jobs:
+  validate-html:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Скачиваем код проекта
+        uses: actions/checkout@v4
+
+      - name: Запускаем валидатор HTMLHint
+        run: npx htmlhint index.html</code></pre>
+            <p>Здесь подключается профессиональный анализатор <strong>HTMLHint</strong>, который сканирует разметку на соответствие стандартам HTML5.</p>
+        </article>
+
+        <article class="step-block">
+            <div class="step-header">
+                <div class="step-number">3</div>
+                <h2>Имитация бага и поиск координат ошибки в логах</h2>
+            </div>
+            <p>Чтобы проверить работу конвейера, мы намеренно допустили ошибки в <code>index.html</code> (оставили пустой тег <code>&lt;&gt;</code> и незакрытые теги таблицы <code>&lt;tr&gt;</code> и <code>&lt;thead&gt;</code>).</p>
+            <p>Во вкладке <strong>Actions</strong> пайплайн остановился с ошибкой. Алгоритм чтения лога для QA:</p>
+            <ul>
+                <li>Найти красный блок упавшего шага (<code>Запускаем валидатор HTMLHint</code>).</li>
+                <li>Увидеть сигнал остановки <code>Error: Process completed with exit code 1</code>.</li>
+                <li>Прочитать строки выше, где указаны точные координаты бага:</li>
+            </ul>
+            <pre><code>/home/runner/work/ci_cd/ci_cd/index.html
+   L178 | &lt;&gt;Движки сайтов (CMS)&lt;/h1&gt;
+          ^ Tag must be paired, no start tag: [ &lt;/h1&gt; ] (tag-pair)
+   L297 |
+          ^ Tag must be paired, missing: [ &lt;/thead&gt; ], open tag match failed [ &lt;thead&gt; ] on line 290.</code></pre>
+            <div class="status-box status-fail">
+                <strong>Результат CI (Failed):</strong> Конвейер заблокировал кривой код. В логе чётко видны номера проблемных строк — <code>L178</code> и <code>line 290</code>.
+            </div>
+        </article>
+
+        <article class="step-block">
+            <div class="step-header">
+                <div class="step-number">4</div>
+                <h2>Исправление багов и успешная сборка</h2>
+            </div>
+            <p>После исправления закрывающих тегов в файле <code>index.html</code> и сохранения коммита конвейер запустился повторно:</p>
+            <pre><code>Scanned 1 files, found 0 errors in 1 files (11 ms)</code></pre>
+            <div class="status-box status-pass">
+                <strong>Результат CI (Passed):</strong> Все проверки пройдены успешно, загорелась зелёная галочка — проект готов к этапу CD (публикации).
+            </div>
+        </article>
+    </main>
+
+    <footer>
+        <p>Учебный конспект QA-инженера • Настройка CI/CD и анализ логов в GitHub Actions</p>
+    </footer>
+
+</body>
+</html>

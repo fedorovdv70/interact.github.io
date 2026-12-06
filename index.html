@@ -26,50 +26,7 @@
     <link rel="stylesheet" href="css/slicknav.css">
     <link rel="stylesheet" href="css/style.css">
     <!-- <link rel="stylesheet" href="css/responsive.css"> -->
-
-    <style>
-        /* Основное меню: все разделы в одной горизонтальной строке */
-        @media (min-width: 992px) {
-            #sticky-header .row.align-items-center {
-                flex-wrap: nowrap;
-            }
-            #sticky-header .logo img {
-                max-width: 100%;
-                height: auto;
-            }
-            #sticky-header .main-menu {
-                width: 100%;
-            }
-            #sticky-header .main-menu nav > ul#navigation {
-                display: flex !important;
-                flex-wrap: nowrap;
-                justify-content: flex-end;
-                align-items: center;
-                width: 100%;
-                margin: 0;
-                padding: 0;
-                white-space: nowrap;
-            }
-            #sticky-header .main-menu nav > ul#navigation > li {
-                flex: 0 0 auto;
-                margin: 0;
-                padding: 0;
-            }
-            #sticky-header .main-menu nav > ul#navigation > li > a {
-                display: block;
-                padding: 0 9px;
-                font-size: 13px;
-                white-space: nowrap;
-            }
-        }
-        @media (min-width: 992px) and (max-width: 1199px) {
-            #sticky-header .main-menu nav > ul#navigation > li > a {
-                padding: 0 5px;
-                font-size: 11px;
-            }
-        }
-    </style>
-\n</head>
+</head>
 
 <body>
     <!--[if lte IE 9]>
@@ -112,78 +69,24 @@
             <div id="sticky-header" class="main-header-area">
                 <div class="container">
                     <div class="row align-items-center">
-                        <div class="col-xl-2 col-lg-2">
+                        <div class="col-xl-3 col-lg-3">
                             <div class="logo">
                                 <a href="index.html">
                                     <img src="img/logo.png" alt="">
                                 </a>
                             </div>
                         </div>
-                        <div class="col-xl-10 col-lg-10">
+                        <div class="col-xl-9 col-lg-9">
                             <div class="main-menu  d-none d-lg-block">
                                 <nav>
                                     <ul id="navigation">
-                                        <li><a href="index.html">Главная</a></li>
-                                        <li>
-                                            <a href="#">VDI<i class="ti-angle-down"></i></a>
+                                     <dl>
+                                        <li><a  href="index.html">Главная</a></li>
+                                        <li><a href="#">VDI<i class="ti-angle-down"></i></a>
                                             <ul class="submenu">
-                                                <li><a href="https://itglobal.com/ru-ru/company/blog/vdi-i-daas-chto-eto-takoe-i-kak-rabotaet/" target="_blank" rel="noopener">Virtual Desktop Infrastructure</a></li>
-                                                <li><a href="https://www.sim-networks.com/ru/blog/hypervisors-vmware-kvm-xen-openvz" target="_blank" rel="noopener">Гипервизор</a></li>
+                                                <li><a href="https://itglobal.com/ru-ru/company/blog/vdi-i-daas-chto-eto-takoe-i-kak-rabotaet/" target="_blank">Virtual Desktop Infrastructure</a></li>
+                                                <li><a href="https://www.sim-networks.com/ru/blog/hypervisors-vmware-kvm-xen-openvz" target="_blank">Гипервизор</a></li>
                                             </ul>
-                                        </li>
-                                        <li>
-                                            <a href="#">Landing Page<i class="ti-angle-down"></i></a>
-                                            <ul class="submenu">
-                                                <li><a href="http://www.interact26.ru/gost.html" target="_blank" rel="noopener">Лесные домики</a></li>
-                                                <li><a href="http://www.interact26.ru/auto.html" target="_blank" rel="noopener">Прокат авто (Логин/Пароль)</a></li>
-                                                <li><a href="http://www.interact26.ru/lyding.html" target="_blank" rel="noopener">Аренда домиков</a></li>
-                                                <li><a href="https://www.interact26.ru/3d.html" target="_blank" rel="noopener">3d фигурки</a></li>
-                                                <li><a href="https://www.interact26.ru/fox-game.html" target="_blank" rel="noopener">Игра лиса</a></li>
-                                            </ul>
-                                        </li>
-                                        <li>
-                                            <a href="#">Docker<i class="ti-angle-down"></i></a>
-                                            <ul class="submenu">
-                                                <li><a href="https://www.youtube.com/watch?v=Z_cUS7kCAsE" target="_blank" rel="noopener">Docker для начала работ</a></li>
-                                                <li><a href="https://suchkov.tech/docker-%D0%B1%D1%8B%D1%81%D1%82%D1%80%D1%8B%D0%B9-%D1%81%D1%82%D0%B0%D1%80%D1%82/" target="_blank" rel="noopener">Docker – быстрый старт</a></li>
-                                                <li><a href="https://www.youtube.com/watch?v=lr1rYnUubpQ" target="_blank" rel="noopener">Docker Для Начинающих за 1 Час | Docker с Нуля</a></li>
-                                            </ul>
-                                        </li>
-                                        <li>
-                                            <a href="#">Сервисы QA<i class="ti-angle-down"></i></a>
-                                            <ul class="submenu">
-                                                <li><a href="https://gs.statcounter.com/" target="_blank" rel="noopener">Статистика использования браузеров на устройствах</a></li>
-                                                <li><a href="https://fedorovdv26.github.io/interact.github.io/dizaytest.html" target="_blank" rel="noopener">Тест Дизайн</a></li>
-                                                <li><a href="https://fedorovdv26.github.io/interact.github.io/dviglo.html" target="_blank" rel="noopener">Движки сайтов</a></li>
-                                                <li><a href="https://fedorovdv26.github.io/interact.github.io/CI.html" target="_blank" rel="noopener">CI</a></li>
-                                                <li><a href="https://apidog.com/" target="_blank" rel="noopener">Apidog</a></li>
-                                            </ul>
-                                        </li>
-                                        <li>
-                                            <a href="#">Business Analyst<i class="ti-angle-down"></i></a>
-                                            <ul class="submenu">
-                                                <li><a href="https://fedorovdv26.github.io/interact.github.io/bpmn.html" target="_blank" rel="noopener">BPMN</a></li>
-                                            </ul>
-                                        </li>
-                                        <li>
-                                            <a href="#">Download<i class="ti-angle-down"></i></a>
-                                            <ul class="submenu">
-                                                <li><a href="https://zagonka31.zagonkop.gb.net/y" target="_blank" rel="noopener">Zagonka</a></li>
-                                                <li><a href="https://disk.yandex.ru/d/ysFRCG8p6zJNsw/" target="_blank" rel="noopener">Amnezia PC</a></li>
-                                                <li><a href="https://disk.yandex.ru/d/NhAADREA6g5M_g" target="_blank" rel="noopener">Amnezia APK</a></li>
-                                                <li><a href="https://disk.yandex.ru/d/r6fucjhGTpknvw" target="_blank" rel="noopener">Backup Amnezia</a></li>
-                                                <li><a href="https://www.youtube.com/watch?v=p4boSIUjJ5g" target="_blank" rel="noopener">Настройка Amnezia</a></li>
-                                                <li><a href="https://hostvds.com/" target="_blank" rel="noopener">Hostvds</a></li>
-                                                <li><a href="https://www.putty.org/" target="_blank" rel="noopener">PUTTY</a></li>
-                                                <li><a href="https://www.radiorecord.ru/" target="_blank" rel="noopener">Radio Record</a></li>
-                                                <li><a href="https://top-radio.ru/web/geedeon-radio" target="_blank" rel="noopener">Radio Geedeon</a></li>
-                                                <li><a href="https://fedorovdv26.github.io/interact.github.io/ai.html">AI</a></li>
-                                                <li><a href="https://download.virtualbox.org/virtualbox/7.2.4/VirtualBox-7.2.4-170995-Win.exe">VirtualBox Win</a></li>
-                                                <li><a href="https://fedorovdv26.github.io/interact.github.io/cat-detector.html" target="_blank" rel="noopener">Детектор кота</a></li>
-                                                <li><a href="https://pogoda.vtomske.ru/tomsk/webcams/9" target="_blank" rel="noopener">Камера Томск ТУСУР</a></li>
-                                            </ul>
-                                        </li>
-                                    </ul>
                                         <li><a href="#">landing page<i class="ti-angle-down"></i></a>
                                             <ul class="submenu">
                                                 <li><a href="http://www.interact26.ru/gost.html" target="_blank">Лесные домики</a></li>

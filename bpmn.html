@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Учебный материал по BPMN 2.0 для начинающих бизнес-аналитиков: события, задачи, шлюзы, потоки и практический тест.">
+  <title>BPMN 2.0 — Урок 1 | Школа бизнес-анализа</title>
+  <style>
+    :root {
+      --bg: #f5f7fb; --surface: #fff; --ink: #172033; --muted: #64708a;
+      --line: #e5eaf2; --blue: #4169e1; --blue-soft: #edf2ff;
+      --green: #15966a; --green-soft: #eaf8f1; --orange: #c77b18;
+      --orange-soft: #fff5e6; --red: #d34c57; --red-soft: #fff0f1;
+      --purple: #7956c8; --shadow: 0 14px 40px rgba(27, 43, 78, .07);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font: 16px/1.65 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    a { color: inherit; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.92);
+      backdrop-filter: blur(12px); border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner {
+      max-width: 1160px; margin: auto; padding: 13px 24px;
+      display: flex; justify-content: space-between; align-items: center; gap: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: -.3px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+      color: white; background: linear-gradient(135deg, #4169e1, #7a5bd1); font-size: 15px;
+    }
+    .topnav { display: flex; gap: 20px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+    .topnav a { text-decoration: none; }
+    .topnav a:hover { color: var(--blue); }
+    .container { max-width: 1160px; margin: auto; padding: 34px 24px 80px; }
+    .hero {
+      overflow: hidden; position: relative; border-radius: 28px; padding: 54px;
+      color: white; background: radial-gradient(circle at 85% 20%, rgba(255,255,255,.19), transparent 25%),
+      linear-gradient(120deg, #1d2c54, #3457a7 62%, #6555b5); box-shadow: var(--shadow);
+    }
+    .hero:after {
+      content: "BPMN"; position: absolute; right: 3%; bottom: -48px; font-size: clamp(90px, 17vw, 210px);
+      line-height: 1; font-weight: 900; letter-spacing: -12px; color: rgba(255,255,255,.07);
+      pointer-events: none;
+    }
+    .eyebrow { text-transform: uppercase; letter-spacing: 1.7px; font-size: 11px; font-weight: 800; opacity: .8; }
+    h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.08; letter-spacing: -2px; margin: 16px 0; max-width: 680px; }
+    .hero p { color: rgba(255,255,255,.82); max-width: 650px; font-size: 18px; margin: 0 0 24px; }
+    .pills { display: flex; gap: 9px; flex-wrap: wrap; }
+    .pill { border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.11); padding: 6px 12px; border-radius: 99px; font-size: 12px; }
+    .hero-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 28px; position: relative; z-index: 1; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 11px;
+      padding: 11px 17px; font: inherit; font-size: 14px; font-weight: 750; cursor: pointer; text-decoration: none;
+      transition: transform .18s, box-shadow .18s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-light { color: #23345e; background: white; }
+    .btn-outline { color: white; border: 1px solid rgba(255,255,255,.4); background: transparent; }
+    .layout { display: grid; grid-template-columns: 245px minmax(0, 1fr); gap: 28px; margin-top: 30px; align-items: start; }
+    aside {
+      position: sticky; top: 82px; background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+    }
+    aside h3 { margin: 0 0 12px; font-size: 13px; }
+    aside a { display: block; padding: 8px 10px; margin: 2px 0; border-radius: 9px; color: var(--muted); font-size: 13px; text-decoration: none; }
+    aside a:hover { color: var(--blue); background: var(--blue-soft); }
+    main { min-width: 0; }
+    section.card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 30px; margin-bottom: 22px; box-shadow: var(--shadow); scroll-margin-top: 88px;
+    }
+    .section-kicker { color: var(--blue); font-size: 11px; text-transform: uppercase; letter-spacing: 1.4px; font-weight: 850; }
+    h2 { font-size: 27px; letter-spacing: -.7px; line-height: 1.2; margin: 7px 0 12px; }
+    h3 { font-size: 18px; margin: 0 0 8px; }
+    p { margin: 8px 0 14px; }
+    .lead { color: var(--muted); font-size: 16px; max-width: 780px; }
+    .callout { padding: 17px 19px; border-left: 4px solid var(--blue); background: var(--blue-soft); border-radius: 10px; margin: 20px 0; }
+    .callout strong { display: block; margin-bottom: 3px; }
+    .element-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-top: 20px; }
+    .element {
+      border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: flex; gap: 15px; align-items: center;
+      min-height: 125px;
+    }
+    .symbol { flex: 0 0 68px; height: 68px; display: grid; place-items: center; background: #f7f9fd; border-radius: 13px; }
+    .symbol svg { width: 58px; height: 58px; }
+    .element p { color: var(--muted); font-size: 13px; margin: 3px 0 0; line-height: 1.5; }
+    .tag { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .5px; padding: 3px 7px; border-radius: 6px; margin-bottom: 5px; }
+    .tag-green { background: var(--green-soft); color: var(--green); }
+    .tag-orange { background: var(--orange-soft); color: var(--orange); }
+    .tag-red { background: var(--red-soft); color: var(--red); }
+    .tag-blue { background: var(--blue-soft); color: var(--blue); }
+    .tag-purple { background: #f2edff; color: var(--purple); }
+    .gateway-list { display: grid; gap: 12px; margin-top: 17px; }
+    .gateway {
+      display: grid; grid-template-columns: 70px 1fr; gap: 14px; align-items: center;
+      border: 1px solid var(--line); border-radius: 13px; padding: 14px;
+    }
+    .gateway .symbol { background: transparent; }
+    .gateway p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+    .process {
+      background: #f8faff; border: 1px solid #e6ecf8; border-radius: 15px; padding: 22px; margin-top: 18px;
+    }
+    .process-flow { display: flex; align-items: center; justify-content: center; gap: 9px; flex-wrap: wrap; }
+    .node { background: white; border: 1.5px solid #b9c5d9; border-radius: 10px; padding: 11px 14px; text-align: center; font-size: 13px; font-weight: 700; min-width: 130px; }
+    .node.start { border: 3px solid var(--green); border-radius: 50px; min-width: 90px; color: var(--green); }
+    .node.end { border: 4px solid var(--red); border-radius: 50px; min-width: 105px; color: var(--red); }
+    .arrow { color: #8190a8; font-size: 23px; font-weight: 400; }
+    .split { width: 100%; text-align: center; color: var(--muted); font-size: 12px; margin: 4px 0; }
+    .branches { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+    .branch { background: white; border: 1px solid var(--line); border-radius: 12px; padding: 16px; text-align: center; }
+    .branch h4 { margin: 0 0 10px; font-size: 13px; }
+    .branch .node { min-width: 0; margin: 7px auto; max-width: 220px; }
+    .branch.good { border-top: 3px solid var(--green); }
+    .branch.bad { border-top: 3px solid var(--red); }
+    .note { color: var(--muted); font-size: 12px; }
+    .steps { display: grid; gap: 12px; counter-reset: step; margin-top: 20px; }
+    .step { display: flex; gap: 14px; align-items: flex-start; }
+    .step:before {
+      counter-increment: step; content: counter(step); flex: 0 0 30px; height: 30px; display: grid; place-items: center;
+      border-radius: 10px; background: var(--blue-soft); color: var(--blue); font-weight: 850; font-size: 13px;
+    }
+    .step p { margin: 1px 0 0; }
+    .quiz-question { padding: 18px 0; border-top: 1px solid var(--line); }
+    .quiz-question:first-of-type { border-top: 0; }
+    .quiz-question legend { font-weight: 750; margin-bottom: 10px; }
+    .option { display: flex; gap: 10px; align-items: flex-start; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; margin: 7px 0; cursor: pointer; font-size: 14px; }
+    .option:hover { border-color: #b7c6f5; background: #fafbff; }
+    .option input { margin-top: 5px; accent-color: var(--blue); }
+    .feedback { font-size: 13px; margin-top: 8px; padding: 9px 11px; border-radius: 8px; display: none; }
+    .feedback.good { display: block; background: var(--green-soft); color: #13724f; }
+    .feedback.bad { display: block; background: var(--red-soft); color: #a63842; }
+    .result { display: none; margin-top: 16px; padding: 17px; background: var(--blue-soft); border-radius: 12px; }
+    .result strong { font-size: 24px; color: var(--blue); }
+    .footer { color: var(--muted); text-align: center; padding: 28px 10px 0; font-size: 12px; }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { position: static; }
+      aside nav { display: flex; flex-wrap: wrap; gap: 4px; }
+      aside a { padding: 6px 9px; }
+    }
+    @media (max-width: 600px) {
+      .container { padding: 18px 14px 55px; }
+      .topbar-inner { padding: 10px 14px; }
+      .topnav { display: none; }
+      .hero { padding: 34px 24px; border-radius: 20px; }
+      .hero p { font-size: 15px; }
+      section.card { padding: 21px 17px; }
+      h2 { font-size: 23px; }
+      .element-grid { grid-template-columns: 1fr; }
+      .branches { grid-template-columns: 1fr; }
+      .process { padding: 15px 10px; }
+      .node { min-width: 110px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><div class="brand-mark">BA</div><span>Школа бизнес-анализа</span></div>
+      <nav class="topnav" aria-label="Основная навигация">
+        <a href="#intro">Введение</a><a href="#elements">Элементы</a><a href="#example">Пример</a><a href="#quiz">Тест</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="hero" id="intro">
+      <div class="eyebrow">Обучающий материал · Модуль 01</div>
+      <h1>BPMN 2.0:<br>основы моделирования процессов</h1>
+      <p>Научитесь читать и описывать бизнес-процессы с помощью международной нотации BPMN 2.0. Первый шаг в практике бизнес-аналитика.</p>
+      <div class="pills">
+        <span class="pill">Начальный уровень</span><span class="pill">Теория + практика</span><span class="pill">15–20 минут</span>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-light" href="#elements">Начать урок <span aria-hidden="true">&nbsp;→</span></a>
+        <a class="btn btn-outline" href="#quiz">Перейти к тесту</a>
+      </div>
+    </section>
+
+    <div class="layout">
+      <aside>
+        <h3>Содержание урока</h3>
+        <nav>
+          <a href="#definition">01 · Что такое BPMN 2.0</a>
+          <a href="#elements">02 · Основные элементы</a>
+          <a href="#events">03 · События</a>
+          <a href="#activities">04 · Задачи</a>
+          <a href="#gateways">05 · Шлюзы</a>
+          <a href="#flows">06 · Потоки</a>
+          <a href="#example">07 · Пример процесса</a>
+          <a href="#practice">08 · Практическое задание</a>
+          <a href="#quiz">09 · Проверка знаний</a>
+        </nav>
+      </aside>
+
+      <main>
+        <section class="card" id="definition">
+          <div class="section-kicker">01 · Введение</div>
+          <h2>Что такое BPMN 2.0?</h2>
+          <p class="lead"><strong>BPMN (Business Process Model and Notation)</strong> — это стандарт графического моделирования бизнес-процессов. С его помощью можно показать, какие действия выполняются, кто за них отвечает, в каком порядке они происходят и какие решения влияют на ход процесса.</p>
+          <div class="callout">
+            <strong>Главная идея</strong>
+            BPMN помогает представить бизнес-процесс в виде понятной схемы, которую могут обсуждать бизнес-заказчики, аналитики, разработчики и другие участники проекта.
+          </div>
+          <h3>Для чего бизнес-аналитику нужен BPMN?</h3>
+          <div class="steps">
+            <div class="step"><p><strong>Описывать текущие процессы.</strong><br><span class="note">Модель AS-IS показывает, как работа выполняется сейчас.</span></p></div>
+            <div class="step"><p><strong>Проектировать улучшения.</strong><br><span class="note">Модель TO-BE показывает, как процесс должен работать в будущем.</span></p></div>
+            <div class="step"><p><strong>Находить проблемы.</strong><br><span class="note">Схема помогает заметить лишние действия, задержки и неясные зоны ответственности.</span></p></div>
+            <div class="step"><p><strong>Готовить требования к автоматизации.</strong><br><span class="note">Модель помогает согласовать логику будущей системы и взаимодействие участников.</span></p></div>
+          </div>
+        </section>
+
+        <section class="card" id="elements">
+          <div class="section-kicker">02 · Основы нотации</div>
+          <h2>Четыре основные группы элементов</h2>
+          <p class="lead">Для начала важно научиться узнавать четыре базовые группы обозначений: события, действия, шлюзы и потоки.</p>
+          <div class="element-grid">
+            <article class="element" id="events">
+              <div class="symbol">
+                <svg viewBox="0 0 64 64" role="img" aria-label="Круг — событие"><circle cx="32" cy="32" r="20" fill="none" stroke="#15966a" stroke-width="3.5"/></svg>
+              </div>
+              <div><span class="tag tag-green">EVENT</span><h3>Событие</h3><p>Что-то происходит: процесс начинается, получает сообщение или завершается.</p></div>
+            </article>
+            <article class="element" id="activities">
+              <div class="symbol">
+                <svg viewBox="0 0 64 64" role="img" aria-label="Скруглённый прямоугольник — задача"><rect x="5" y="13" width="54" height="38" rx="8" fill="none" stroke="#4169e1" stroke-width="2.5"/></svg>
+              </div>
+              <div><span class="tag tag-blue">ACTIVITY</span><h3>Действие / задача</h3><p>Работа, которую выполняет человек, подразделение или система.</p></div>
+            </article>
+            <article class="element" id="gateways">
+              <div class="symbol">
+                <svg viewBox="0 0 64 64" role="img" aria-label="Ромб — шлюз"><polygon points="32,5 59,32 32,59 5,32" fill="none" stroke="#c77b18" stroke-width="2.5"/><path d="M24 24 L40 40 M40 24 L24 40" stroke="#c77b18" stroke-width="2.5"/></svg>
+              </div>
+              <div><span class="tag tag-orange">GATEWAY</span><h3>Шлюз</h3><p>Управляет ветвлением и объединением потоков процесса.</p></div>
+            </article>
+            <article class="element" id="flows">
+              <div class="symbol">
+                <svg viewBox="0 0 64 64" role="img" aria-label="Стрелка — поток"><path d="M7 32 H53 M43 22 L53 32 L43 42" fill="none" stroke="#64708a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div><span class="tag tag-purple">FLOW</span><h3>Поток</h3><p>Показывает порядок выполнения элементов и направление процесса.</p></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-kicker">03 · Events</div>
+          <h2>События: начало, ход и завершение</h2>
+          <p>События изображаются кругами. Их внешний вид помогает понять, какую роль событие играет в процессе.</p>
+          <div class="element-grid">
+            <div class="element">
+              <div class="symbol"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="none" stroke="#15966a" stroke-width="3.5"/></svg></div>
+              <div><span class="tag tag-green">START EVENT</span><h3>Начальное событие</h3><p>Запускает процесс. Например, клиент отправил заказ.</p></div>
+            </div>
+            <div class="element">
+              <div class="symbol"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="none" stroke="#c77b18" stroke-width="2.5"/><circle cx="32" cy="32" r="16" fill="none" stroke="#c77b18" stroke-width="1.5"/></svg></div>
+              <div><span class="tag tag-orange">INTERMEDIATE EVENT</span><h3>Промежуточное событие</h3><p>Происходит в ходе процесса. Например, получено сообщение.</p></div>
+            </div>
+            <div class="element">
+              <div class="symbol"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="none" stroke="#d34c57" stroke-width="5"/></svg></div>
+              <div><span class="tag tag-red">END EVENT</span><h3>Конечное событие</h3><p>Обозначает завершение процесса или отдельного потока.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="section-kicker">04 · Activities</div>
+          <h2>Действия и задачи</h2>
+          <p>Задача (Task) — единица работы в процессе. Название задачи обычно формулируют как действие: «Проверить заявку», «Подтвердить оплату», «Отправить уведомление».</p>
+          <div class="callout"><strong>Хорошая практика</strong>Используйте короткие названия в формате «глагол + объект»: «Проверить документы», а не просто «Документы».</div>
+        </section>
+
+        <section class="card">
+          <div class="section-kicker">05 · Gateways</div>
+          <h2>Шлюзы: как процесс выбирает путь</h2>
+          <p class="lead">Шлюзы задают логику ветвления или синхронизации потоков. В BPMN 2.0 особенно полезно освоить три вида.</p>
+          <div class="gateway-list">
+            <div class="gateway">
+              <div class="symbol"><svg viewBox="0 0 64 64"><polygon points="32,5 59,32 32,59 5,32" fill="none" stroke="#c77b18" stroke-width="2.5"/><path d="M23 23 L41 41 M41 23 L23 41" stroke="#c77b18" stroke-width="2.5"/></svg></div>
+              <div><span class="tag tag-orange">XOR</span><h3>Exclusive Gateway — исключающий шлюз</h3><p>Выбирается один путь из нескольких возможных. Пример: заявка одобрена или отклонена.</p></div>
+            </div>
+            <div class="gateway">
+              <div class="symbol"><svg viewBox="0 0 64 64"><polygon points="32,5 59,32 32,59 5,32" fill="none" stroke="#4169e1" stroke-width="2.5"/><path d="M32 19 V45 M19 32 H45" stroke="#4169e1" stroke-width="3"/></svg></div>
+              <div><span class="tag tag-blue">AND</span><h3>Parallel Gateway — параллельный шлюз</h3><p>Запускает все исходящие ветки параллельно; при объединении может ожидать завершения всех нужных веток.</p></div>
+            </div>
+            <div class="gateway">
+              <div class="symbol"><svg viewBox="0 0 64 64"><polygon points="32,5 59,32 32,59 5,32" fill="none" stroke="#7956c8" stroke-width="2.5"/><circle cx="32" cy="32" r="10" fill="none" stroke="#7956c8" stroke-width="2.5"/></svg></div>
+              <div><span class="tag tag-purple">OR</span><h3>Inclusive Gateway — включающий шлюз</h3><p>Может активировать одну или несколько веток в зависимости от условий.</p></div>
+            </div>
+          </div>
+          <p class="note">Важно: символы внутри ромба помогают отличить тип шлюза. Сам ромб без маркера также может обозначать шлюз, поведение которого определяется контекстом.</p>
+        </section>
+
+        <section class="card">
+          <div class="section-kicker">06 · Sequence Flow</div>
+          <h2>Потоки последовательности</h2>
+          <p>Сплошная стрелка Sequence Flow соединяет элементы и показывает порядок выполнения внутри одного процесса. Условные ветки обычно подписывают, например «Да» и «Нет».</p>
+          <div class="process">
+            <div class="process-flow">
+              <div class="node start">Начало</div><span class="arrow">→</span>
+              <div class="node">Получить заявку</div><span class="arrow">→</span>
+              <div class="node">Проверить заявку</div><span class="arrow">→</span>
+              <div class="node end">Завершение</div>
+            </div>
+          </div>
+          <p class="note">Это упрощённая иллюстрация последовательности. В полноценной модели BPMN применяются стандартные обозначения и правила соединения элементов.</p>
+        </section>
+
+        <section class="card" id="example">
+          <div class="section-kicker">07 · Пример моделирования</div>
+          <h2>Процесс обработки заказа в интернет-магазине</h2>
+          <p class="lead">Посмотрим, как базовые элементы объединяются в один бизнес-процесс.</p>
+          <div class="process">
+            <div class="process-flow">
+              <div class="node start">Заказ получен</div><span class="arrow">→</span>
+              <div class="node">Проверить наличие товара</div><span class="arrow">→</span>
+              <div class="node" style="border-color:#c77b18">◇ Товар есть?</div>
+            </div>
+            <div class="split">Далее процесс разделяется по результату проверки</div>
+            <div class="branches">
+              <div class="branch good">
+                <h4 style="color:#15966a">✓ Да, товар есть</h4>
+                <div class="node">Принять оплату</div>
+                <div class="arrow">↓</div>
+                <div class="node">Отправить товар</div>
+                <div class="arrow">↓</div>
+                <div class="node end">Заказ обработан</div>
+              </div>
+              <div class="branch bad">
+                <h4 style="color:#d34c57">✕ Нет товара</h4>
+                <div class="node">Уведомить клиента</div>
+                <div class="arrow">↓</div>
+                <div class="node end">Заказ отменён</div>
+              </div>
+            </div>
+          </div>
+          <h3 style="margin-top:22px">Логика процесса по шагам</h3>
+          <div class="steps">
+            <div class="step"><p>Клиент оформляет заказ — процесс запускается.</p></div>
+            <div class="step"><p>Сотрудник или система проверяет наличие товара.</p></div>
+            <div class="step"><p>Шлюз XOR направляет процесс по одной из двух веток.</p></div>
+            <div class="step"><p>Если товар есть, заказ оплачивается и отправляется.</p></div>
+            <div class="step"><p>Если товара нет, клиент получает уведомление, а заказ отменяется.</p></div>
+          </div>
+          <p class="note">Схема выше — учебная логическая иллюстрация, а не формальная диаграмма BPMN для исполнения. Для полноценной модели добавьте корректные события, шлюз с маркером XOR и подписи условий на исходящих потоках.</p>
+        </section>
+
+        <section class="card" id="practice">
+          <div class="section-kicker">08 · Практика</div>
+          <h2>Ваше первое задание</h2>
+          <p>Представьте, что вы бизнес-аналитик интернет-магазина. Нужно описать процесс обработки заказа.</p>
+          <ol>
+            <li>Клиент оформляет заказ.</li>
+            <li>Сотрудник проверяет наличие товара.</li>
+            <li>Если товар есть — заказ оплачивается.</li>
+            <li>Если товара нет — клиент получает уведомление.</li>
+            <li>Процесс завершается.</li>
+          </ol>
+          <div class="callout">
+            <strong>Попробуйте самостоятельно</strong>
+            Определите, где поставить Start Event, какие шаги оформить как Task, какой Gateway выбрать и чем завершить каждую ветку.
+          </div>
+        </section>
+
+        <section class="card" id="quiz">
+          <div class="section-kicker">09 · Самопроверка</div>
+          <h2>Проверьте свои знания</h2>
+          <p class="lead">Выберите один правильный ответ в каждом вопросе и нажмите «Проверить ответы».</p>
+          <form id="quizForm">
+            <fieldset class="quiz-question" data-answer="1" data-explain="Start Event — событие начала процесса.">
+              <legend>1. Какой элемент обозначает начало процесса?</legend>
+              <label class="option"><input type="radio" name="q1" value="0"> Task</label>
+              <label class="option"><input type="radio" name="q1" value="1"> Start Event</label>
+              <label class="option"><input type="radio" name="q1" value="2"> Gateway</label>
+              <div class="feedback"></div>
+            </fieldset>
+            <fieldset class="quiz-question" data-answer="0" data-explain="Проверка наличия — это действие, то есть Task.">
+              <legend>2. Как обозначить проверку наличия товара?</legend>
+              <label class="option"><input type="radio" name="q2" value="0"> Task</label>
+              <label class="option"><input type="radio" name="q2" value="1"> End Event</label>
+              <label class="option"><input type="radio" name="q2" value="2"> Sequence Flow</label>
+              <div class="feedback"></div>
+            </fieldset>
+            <fieldset class="quiz-question" data-answer="2" data-explain="Exclusive Gateway (XOR) выбирает ровно одну из взаимоисключающих веток.">
+              <legend>3. Какой шлюз выбрать между вариантами «товар есть» и «товара нет»?</legend>
+              <label class="option"><input type="radio" name="q3" value="0"> Parallel Gateway</label>
+              <label class="option"><input type="radio" name="q3" value="1"> Inclusive Gateway</label>
+              <label class="option"><input type="radio" name="q3" value="2"> Exclusive Gateway (XOR)</label>
+              <div class="feedback"></div>
+            </fieldset>
+            <fieldset class="quiz-question" data-answer="0" data-explain="Sequence Flow показывает последовательность выполнения элементов.">
+              <legend>4. Что соединяет элементы процесса и показывает направление выполнения?</legend>
+              <label class="option"><input type="radio" name="q4" value="0"> Sequence Flow</label>
+              <label class="option"><input type="radio" name="q4" value="1"> Start Event</label>
+              <label class="option"><input type="radio" name="q4" value="2"> End Event</label>
+              <div class="feedback"></div>
+            </fieldset>
+            <button type="submit" class="btn" style="background:#4169e1;color:white">Проверить ответы</button>
+            <button type="reset" class="btn" style="background:#eef1f7;color:#34405a;margin-left:7px">Сбросить</button>
+            <div class="result" id="result" aria-live="polite"></div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="section-kicker">Что дальше?</div>
+          <h2>Следующий урок: Pools и Lanes</h2>
+          <p class="lead">В следующем уроке разберём, как разделять ответственность между участниками процесса: клиентом, сотрудником, отделом и информационной системой.</p>
+          <div class="pills">
+            <span class="tag tag-blue">Pools</span><span class="tag tag-purple">Lanes</span><span class="tag tag-green">Ответственность</span>
+          </div>
+        </section>
+      </main>
+    </div>
+    <footer class="footer">Учебный материал по BPMN 2.0 · Урок 1 · Создано для самостоятельного изучения</footer>
+  </div>
+
+  <script>
+    const quizForm = document.getElementById('quizForm');
+    const result = document.getElementById('result');
+
+    quizForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const questions = [...quizForm.querySelectorAll('.quiz-question')];
+      let score = 0;
+      let unanswered = 0;
+
+      questions.forEach((question, index) => {
+        const selected = question.querySelector('input:checked');
+        const feedback = question.querySelector('.feedback');
+        feedback.className = 'feedback';
+
+        if (!selected) {
+          unanswered++;
+          feedback.textContent = 'Вы не выбрали ответ. ' + question.dataset.explain;
+          feedback.classList.add('bad');
+          return;
+        }
+
+        const correct = selected.value === question.dataset.answer;
+        if (correct) score++;
+        feedback.textContent = (correct ? 'Верно! ' : 'Не совсем. ') + question.dataset.explain;
+        feedback.classList.add(correct ? 'good' : 'bad');
+      });
+
+      result.style.display = 'block';
+      result.innerHTML = '<strong>' + score + ' из ' + questions.length + '</strong><br>' +
+        (unanswered ? 'Остались вопросы без ответа: ' + unanswered + '. ' : '') +
+        (score === questions.length ? 'Отличный результат! Вы усвоили основы урока.' :
+         score >= 3 ? 'Хорошо! Повторите пояснения к вопросам, где была ошибка.' :
+         'Повторите материал и попробуйте ещё раз.');
+      result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    quizForm.addEventListener('reset', function () {
+      setTimeout(() => {
+        quizForm.querySelectorAll('.feedback').forEach(el => {
+          el.className = 'feedback';
+          el.textContent = '';
+        });
+        result.style.display = 'none';
+        result.textContent = '';
+      }, 0);
+    });
+  </script>
+</body>
+</html>
